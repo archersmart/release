@@ -1,0 +1,10 @@
+# Optional Project terminals. Start the host terminal runner before Compose.
+services:
+  archer:
+    environment:
+      ARCHERSMART_TERMINAL_RUNNER_SOCKET: /run/archer-terminal/runner.sock
+    volumes:
+      - type: bind
+        source: "${ARCHER_TERMINAL_RUNNER_DIR:-/run/archer-terminal}"
+        target: /run/archer-terminal
+        read_only: true

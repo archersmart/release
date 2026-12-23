@@ -1,0 +1,50 @@
+name: Validate Release Kit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify Compose manifests contain no source build blocks or private paths
+        run: |
+          set -euo pipefail
+          if grep -rnE '^\s+build:\s*(#.*)?$|--no-build|packaging/docker/|docs/(design|adr)/' docker/docker-compose*.yml docker/.env.example docker/Caddyfile.example scripts/container/upgrade.sh; then
+            echo "::error::Found disallowed private-repo references or build: blocks in synced release kit files." >&2
+            exit 1
+          fi
+
+      - name: Validate Docker Compose topologies
+        run: |
+          set -euo pipefail
+          trap 'rm -f docker/.env' EXIT
+          cp docker/.env.example docker/.env
+          printf '\nARCHER_DB_PASSWORD=ci-validation-placeholder\nARCHERSMART_DATABASE_URL=postgres://archer:ci@pg.internal:5432/archer\n' >> docker/.env
+
+          echo "Validating default bundled PostgreSQL topology..."
+          docker compose --env-file docker/.env -f docker/docker-compose.yml config -q
+
+          echo "Validating external PostgreSQL topology..."
+          docker compose --env-file docker/.env -f docker/docker-compose.external-db.yml config -q
+
+          echo "Validating bundled PostgreSQL + Caddy TLS topology..."
+          docker compose --env-file docker/.env -f docker/docker-compose.yml -f docker/docker-compose.tls.yml config -q
+
+          echo "Validating external PostgreSQL + Caddy TLS + host terminal topology..."
+          docker compose --env-file docker/.env -f docker/docker-compose.external-db.yml -f docker/docker-compose.tls.yml -f docker/docker-compose.terminal.yml config -q
+
+      - name: Validate upgrade script syntax and permissions
+        run: |
+          set -euo pipefail
+          test -x scripts/container/upgrade.sh
+          bash -n scripts/container/upgrade.sh
+          shellcheck -x scripts/container/upgrade.sh || true

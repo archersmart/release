@@ -1,0 +1,29 @@
+# Copy to docker/Caddyfile when using docker-compose.tls.yml.
+# Keep Caddyfile and tls/ out of version control (both are gitignored).
+#
+# This template uses explicit certificate files (suitable for an internal CA or
+# pre-provisioned corporate certificate). For a public domain using ACME /
+# Let's Encrypt, replace :443 with your hostname and remove `auto_https off`
+# and the `tls` directive.
+
+{
+	auto_https off
+	admin off
+}
+
+:80 {
+	redir https://{host}{uri} permanent
+}
+
+:443 {
+	tls /etc/caddy/tls/server.crt /etc/caddy/tls/server.key
+
+	# Archer already emits X-Content-Type-Options: nosniff; only add HSTS here.
+	header Strict-Transport-Security "max-age=31536000"
+
+	# Preserve Host and Origin headers (required by Archer's trusted-host and
+	# same-origin checks) and disable response buffering for SSE streaming.
+	reverse_proxy archer:17888 {
+		flush_interval -1
+	}
+}

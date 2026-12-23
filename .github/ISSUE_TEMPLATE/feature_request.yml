@@ -1,0 +1,22 @@
+name: Feature Request / 功能建议
+description: Suggest an improvement to Archer or its deployment workflows / 提出产品或部署体验改进建议
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case / 场景与痛点
+      description: Describe the manufacturing, deployment, or operational scenario you want to solve.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / 期望方案
+      description: Describe what you would like to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context / 补充说明（可选）

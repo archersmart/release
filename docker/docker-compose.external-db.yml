@@ -1,0 +1,21 @@
+# Standalone entry point for an external managed PostgreSQL 16+ database
+# (RDS, Cloud SQL, or self-hosted PostgreSQL). Does not start a local
+# PostgreSQL container or require ARCHER_DB_PASSWORD.
+#
+# Usage:
+#   docker compose -f docker-compose.external-db.yml up -d
+# Composes with optional project terminals:
+#   docker compose -f docker-compose.external-db.yml -f docker-compose.terminal.yml up -d
+
+services:
+  archer:
+    extends:
+      file: docker-compose.base.yml
+      service: archer
+    environment:
+      ARCHERSMART_DATABASE_URL: "${ARCHERSMART_DATABASE_URL:?Set ARCHERSMART_DATABASE_URL in .env for external PostgreSQL}"
+
+volumes:
+  archer-data:
+    name: "${ARCHER_DATA_VOLUME:-${COMPOSE_PROJECT_NAME}_archer-data}"
+    external: ${ARCHER_DATA_VOLUME_EXTERNAL:-false}

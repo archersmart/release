@@ -1,0 +1,15 @@
+# Local secrets, certificates, custom local Dockerfiles, and backup artifacts — never commit
+.env
+docker/.env
+docker/Caddyfile
+docker/tls/
+docker/backups/
+docker/custom/Dockerfile
+docker/custom/*.crt
+docker/custom/*.pem
+backups/
+*.enc
+*.dump
+*.pgdump
+*.tar.gz
+.DS_Store

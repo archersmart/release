@@ -1,0 +1,60 @@
+# Default production deployment topology for the Archer container image:
+# single-instance Archer + bundled PostgreSQL 16.
+#
+# Copy .env.example to .env, set a strong ARCHER_DB_PASSWORD, then run:
+#   docker compose up -d
+# For an external managed PostgreSQL 16+ database, use docker-compose.external-db.yml.
+
+services:
+  postgres:
+    image: "${ARCHER_POSTGRES_IMAGE:-postgres:16}"
+    environment:
+      POSTGRES_USER: "${ARCHER_DB_USER:-archer}"
+      POSTGRES_PASSWORD: "${ARCHER_DB_PASSWORD:?Set ARCHER_DB_PASSWORD in .env before starting}"
+      POSTGRES_DB: "${ARCHER_DB_NAME:-archer}"
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --data-checksums"
+      # Subdirectory avoids initdb failures on block volumes containing lost+found.
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    restart: unless-stopped
+
+  archer:
+    extends:
+      file: docker-compose.base.yml
+      service: archer
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Bundled mode always builds ARCHERSMART_DATABASE_URL from ARCHER_DB_*
+      # inside docker-entrypoint.sh with RFC 3986 URL encoding.
+      ARCHERSMART_DATABASE_URL: ""
+      ARCHER_DB_HOST: postgres
+      ARCHER_DB_PORT: "5432"
+      ARCHER_DB_USER: "${ARCHER_DB_USER:-archer}"
+      ARCHER_DB_PASSWORD: "${ARCHER_DB_PASSWORD:?Set ARCHER_DB_PASSWORD in .env before starting}"
+      ARCHER_DB_NAME: "${ARCHER_DB_NAME:-archer}"
+
+volumes:
+  archer-data:
+    # Reuse the existing project volume by default. Set external for a volume
+    # managed independently of Compose, and name it if it uses a different ID.
+    name: "${ARCHER_DATA_VOLUME:-${COMPOSE_PROJECT_NAME}_archer-data}"
+    external: ${ARCHER_DATA_VOLUME_EXTERNAL:-false}
+  postgres-data:
+    # PostgreSQL primary backing store volume; pair with archer-data and DEK
+    # for coordinated backups.
+    name: "${ARCHER_POSTGRES_VOLUME:-${COMPOSE_PROJECT_NAME}_postgres-data}"
+    external: ${ARCHER_POSTGRES_VOLUME_EXTERNAL:-false}

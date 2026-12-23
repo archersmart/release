@@ -1,0 +1,29 @@
+# Optional HTTPS reverse proxy overlay using Caddy (internal CA or custom TLS
+# certificate). Composes with both docker-compose.yml and
+# docker-compose.external-db.yml:
+#   cp Caddyfile.example Caddyfile
+#   # Place tls/server.crt and tls/server.key (readable by Caddy)
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
+#
+# Keep ARCHER_PORT=127.0.0.1:17888 in .env to close unencrypted LAN access,
+# unless a trusted gateway (for example WireGuard) forwards directly to 17888.
+
+services:
+  caddy:
+    image: "${ARCHER_CADDY_IMAGE:-caddy:2-alpine}"
+    depends_on:
+      archer:
+        condition: service_healthy
+    ports:
+      - "${ARCHER_TLS_HTTPS_PORT:-0.0.0.0:443}:443"
+      - "${ARCHER_TLS_HTTP_PORT:-0.0.0.0:80}:80"
+    volumes:
+      - "${ARCHER_TLS_CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro"
+      - "${ARCHER_TLS_CERT_FILE:-./tls/server.crt}:/etc/caddy/tls/server.crt:ro"
+      - "${ARCHER_TLS_KEY_FILE:-./tls/server.key}:/etc/caddy/tls/server.key:ro"
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    restart: unless-stopped

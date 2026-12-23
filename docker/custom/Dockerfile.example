@@ -1,0 +1,33 @@
+# syntax=docker/dockerfile:1
+#
+# Example extension Dockerfile built on top of the official prebuilt Archer
+# container image. Copy to `docker/custom/Dockerfile` (gitignored), customize
+# as needed, and reference the built tag via `ARCHER_IMAGE` in `docker/.env`.
+#
+# Base image runtime contract:
+#   - OS: Debian bookworm-slim
+#   - Non-root runtime user: `archer` (HOME=/home/archer, WORKDIR=/home/archer/app)
+#   - Managed Python virtualenv: `/opt/archer/venv`
+#   - Entrypoint: `docker-entrypoint.sh`, CMD: `["agentd"]`
+
+ARG ARCHER_VERSION=latest
+FROM docker.io/archersmart/archer:${ARCHER_VERSION}
+
+# Switch to root only for system-level customization, then drop back to `archer`.
+USER root
+
+# 1. Optional: trust an internal / corporate Root CA certificate.
+#    Place your PEM certificate at `docker/custom/corp-root-ca.crt` (gitignored).
+# COPY corp-root-ca.crt /usr/local/share/ca-certificates/corp-root-ca.crt
+# RUN update-ca-certificates
+
+# 2. Optional: install extra Debian packages needed by enterprise tools or scripts.
+# RUN apt-get update \
+#     && apt-get install -y --no-install-recommends jq \
+#     && rm -rf /var/lib/apt/lists/*
+
+# 3. Optional: install extra Python packages into Archer's managed virtualenv.
+# RUN /opt/archer/venv/bin/pip install --no-cache-dir openpyxl
+
+# Always restore the non-root runtime user required by Archer's entrypoint and sandbox.
+USER archer

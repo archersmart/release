@@ -1,0 +1,43 @@
+# Shared Archer container service definition extended by docker-compose.yml
+# (bundled PostgreSQL) and docker-compose.external-db.yml (external managed
+# PostgreSQL). Do not run this file directly.
+services:
+  archer:
+    # Deploy a release tag with ARCHER_VERSION or override the full reference
+    # with ARCHER_IMAGE for a pinned digest or a private registry.
+    image: "${ARCHER_IMAGE:-archersmart/archer:${ARCHER_VERSION:-latest}}"
+    ports:
+      # Override the host address and port together, e.g. 127.0.0.1:17890.
+      - "${ARCHER_PORT:-127.0.0.1:17888}:17888"
+    env_file: .env
+    environment:
+      # Embedded Web mode requires authentication.
+      SERVER_ENABLE_AUTHENTICATION: "true"
+      # Bind all interfaces inside the container regardless of the host port.
+      ARCHERSMART_HTTP_ADDR: 0.0.0.0:17888
+    security_opt:
+      # Bubblewrap needs unprivileged user namespaces and nested /proc mounts
+      # for confined agent bash and CAD engine execution.
+      - seccomp=unconfined
+      - apparmor=unconfined
+      - systempaths=unconfined
+    volumes:
+      # Runtime state volume: session JSONL logs (flock), checkpoints, Wiki
+      # files and derived FTS5 index, WhatsApp device store, attachments,
+      # project memories, managed skills, managed Project folders, and an
+      # auto-generated storage_dek. NFS-mounted volumes are unsupported.
+      - archer-data:/home/archer/.archersmart
+    healthcheck:
+      # curl is installed in the runtime image as the probe; /api/readyz
+      # verifies connectivity to the PostgreSQL primary backing store.
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:17888/api/readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    restart: unless-stopped

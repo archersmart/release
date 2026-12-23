@@ -1,0 +1,48 @@
+name: Bug Report / 缺陷反馈
+description: Report an installation, upgrade, or runtime issue with Archer / 反馈安装、升级或运行问题
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue. Please redact secrets (`.env`, API keys, `ARCHER_DB_PASSWORD`, `ARCHERSMART_STORAGE_DEK`, private keys) before submitting.
+        感谢反馈问题！提交前请务必脱敏，不要粘贴 `.env`、密码、密钥或企业敏感业务数据。
+  - type: dropdown
+    id: deployment_mode
+    attributes:
+      label: Deployment Mode / 部署形态
+      options:
+        - Desktop (macOS arm64)
+        - Desktop (macOS x64 / Windows / Linux)
+        - Docker Compose (Bundled PostgreSQL)
+        - Docker Compose (External PostgreSQL)
+        - Standalone archer CLI
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Archer Version / 版本号
+      description: Output of `archer --version`, Settings → About, or Docker image tag/digest
+      placeholder: e.g. 0.1.0-nightly.20261223.4.g7b0eda8
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS & Architecture / 操作系统与架构
+      placeholder: e.g. macOS 15.3 (arm64) / Ubuntu 24.04 (linux/amd64), Docker Compose v2.29
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened? / 问题描述与复现步骤
+      description: Include reproduction steps, expected behavior, and actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized Logs / 脱敏日志（可选）
+      render: text
