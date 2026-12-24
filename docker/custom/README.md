@@ -1,10 +1,10 @@
 # Customizing the Official Archer Container Image / 基于官方镜像二次定制
 
-The `docker/docker-compose*.yml` files in this repository pull prebuilt multi-arch images from `docker.io/archersmart/archer` and intentionally contain no source `Dockerfile`.
+The `docker/docker-compose*.yml` files pull prebuilt multi-arch images from `docker.io/archersmart/archer`.
 
-If your enterprise environment needs additions on top of the official image — such as trusting an internal Root CA certificate, installing extra Debian utilities, or adding Python packages to `/opt/archer/venv` — extend the prebuilt image in 3 steps without modifying the synced Compose files:
+If your enterprise environment needs additions on top of the official image — such as trusting an internal Root CA certificate, installing extra Debian utilities, or adding Python packages to `/opt/archer/venv` — extend the prebuilt image in 3 steps without modifying the base Compose files:
 
-如果企业内网需要在官方预构建镜像基础上额外注入**企业根证书（Root CA）**、系统工具或 Python 依赖包，可按以下 3 步基于官方镜像扩展，无需修改本仓库的 `docker-compose*.yml`：
+如果企业内网需要在官方预构建镜像基础上额外注入**企业根证书（Root CA）**、系统工具或 Python 依赖包，可按以下 3 步基于官方镜像扩展，无需修改 `docker-compose*.yml`：
 
 ## 1. Copy the template / 复制模板
 

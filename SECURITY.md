@@ -16,7 +16,7 @@ Please **do not** disclose security vulnerabilities in public GitHub issues.
 
 ### 1. Signed Release Manifests (Ed25519)
 
-Official update feeds at `https://updates.archersmart.ai` sign raw UTF-8 manifest bytes (`stable-manifest.json` and `nightly-manifest.json`) with Ed25519 (`*.sig` contains the base64-encoded 64-byte signature).
+Official update feeds at `https://updates.archersmart.ai` sign raw UTF-8 release manifest bytes (`stable-manifest.json`) with Ed25519 (`*.sig` contains the base64-encoded 64-byte signature).
 
 **Pinned Production Ed25519 Public Key (SPKI PEM)**:
 
@@ -29,8 +29,8 @@ MCowBQYDK2VwAyEAJQ04LusttbpQmhmeD86/PT93auM1TmaOh2bgOUgN/Rw=
 Verify a live manifest locally with Node.js (20+):
 
 ```sh
-curl -fsSL https://updates.archersmart.ai/nightly-manifest.json -o manifest.json
-curl -fsSL https://updates.archersmart.ai/nightly-manifest.json.sig -o manifest.json.sig
+curl -fsSL https://updates.archersmart.ai/stable-manifest.json -o manifest.json
+curl -fsSL https://updates.archersmart.ai/stable-manifest.json.sig -o manifest.json.sig
 
 node -e '
   const fs = require("node:fs");
