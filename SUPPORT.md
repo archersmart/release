@@ -2,7 +2,7 @@
 
 ## Documentation / 使用文档
 
-- 安装、部署、备份与升级指南请优先查阅：[Archer Documentation](https://github.com/archersmart/archer-docs)
+- 安装、部署、备份与升级指南请优先查阅：[Archer Documentation](https://docs.archersmart.ai/)
 - 最新安装包、CLI 压缩包与版本更新说明：[GitHub Releases](https://github.com/archersmart/release/releases)
 
 ## Reporting Issues / 提交问题与建议

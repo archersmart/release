@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 524" width="1200" height="524" role="img" aria-label="Archer 工业 AI 平台三层架构图">
+  <defs>
+    <marker id="arrow-up" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#8b949e"/>
+    </marker>
+    <marker id="arrow-down" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#8b949e"/>
+    </marker>
+  </defs>
+
+  <style>
+    .font { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+    .h-title { font-size: 16px; font-weight: 700; fill: #f0f6fc; }
+    .band-label { font-size: 13px; font-weight: 700; fill: #f0f6fc; }
+    .band-sub { font-size: 11.5px; font-weight: 500; fill: #8b949e; }
+    .card-title { font-size: 13.5px; font-weight: 700; fill: #f0f6fc; }
+    .card-text { font-size: 11.5px; font-weight: 500; fill: #b1bac4; }
+    .pill-text { font-size: 11.5px; font-weight: 600; fill: #f0f6fc; }
+    .badge-text { font-size: 10.5px; font-weight: 600; }
+    .conn-text { font-size: 11px; font-weight: 500; fill: #8b949e; }
+  </style>
+
+  <!-- Canvas (matches GitHub dark theme) -->
+  <rect x="0" y="0" width="1200" height="524" rx="14" fill="#0d1117"/>
+
+  <!-- ==================== LAYER 1: APPLICATIONS & WORKBENCHES ==================== -->
+  <rect x="28" y="20" width="1144" height="150" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <rect x="44" y="34" width="90" height="22" rx="6" fill="#1f3a6e"/>
+  <text x="89" y="49" text-anchor="middle" class="font badge-text" fill="#93c5fd">应用与协同层</text>
+  <text x="146" y="50" class="font band-label">多端交互入口与行业工作台</text>
+  <text x="1156" y="50" text-anchor="end" class="font band-sub">共享同一套数据口径、知识库与权限体系</text>
+
+  <!-- Left card: General Collaboration -->
+  <rect x="44" y="68" width="510" height="88" rx="9" fill="#1c2128" stroke="#373e47" stroke-width="1"/>
+  <text x="62" y="91" class="font card-title">通用协同入口</text>
+  <text x="158" y="91" class="font band-sub">日常对话、文件处理、技能复用与多渠道触达</text>
+
+  <rect x="62" y="104" width="150" height="40" rx="7" fill="#22272e" stroke="#444c56" stroke-width="1"/>
+  <text x="137" y="121" text-anchor="middle" class="font pill-text">桌面版 / 团队网页版</text>
+  <text x="137" y="136" text-anchor="middle" class="font conn-text">项目 · 记忆 · Skills</text>
+
+  <rect x="224" y="104" width="152" height="40" rx="7" fill="#22272e" stroke="#444c56" stroke-width="1"/>
+  <text x="300" y="121" text-anchor="middle" class="font pill-text">全渠道消息集成</text>
+  <text x="300" y="136" text-anchor="middle" class="font conn-text">主流企业 IM 平台</text>
+
+  <rect x="388" y="104" width="150" height="40" rx="7" fill="#22272e" stroke="#444c56" stroke-width="1"/>
+  <text x="463" y="121" text-anchor="middle" class="font pill-text">自动化任务推送</text>
+  <text x="463" y="136" text-anchor="middle" class="font conn-text">定时汇总 · 日报 · 告警</text>
+
+  <!-- Right card: Industry Workbenches -->
+  <rect x="572" y="68" width="584" height="88" rx="9" fill="#1c2128" stroke="#373e47" stroke-width="1"/>
+  <text x="590" y="91" class="font card-title">行业工作台</text>
+  <text x="670" y="91" class="font band-sub">按制造岗位按需绑定数据源、语义模型与 Wiki 知识库</text>
+
+  <rect x="590" y="104" width="84" height="40" rx="7" fill="#22272e" stroke="#444c56" stroke-width="1"/>
+  <text x="632" y="128" text-anchor="middle" class="font pill-text">智能研发</text>
+
+  <rect x="683" y="104" width="84" height="40" rx="7" fill="#22272e" stroke="#444c56" stroke-width="1"/>
+  <text x="725" y="128" text-anchor="middle" class="font pill-text">APS 协同</text>
+
+  <rect x="776" y="104" width="94" height="40" rx="7" fill="#22272e" stroke="#444c56" stroke-width="1"/>
+  <text x="823" y="128" text-anchor="middle" class="font pill-text">智能供应链</text>
+
+  <rect x="879" y="104" width="84" height="40" rx="7" fill="#22272e" stroke="#444c56" stroke-width="1"/>
+  <text x="921" y="128" text-anchor="middle" class="font pill-text">智能销售</text>
+
+  <rect x="972" y="104" width="84" height="40" rx="7" fill="#22272e" stroke="#444c56" stroke-width="1"/>
+  <text x="1014" y="128" text-anchor="middle" class="font pill-text">设备管理</text>
+
+  <rect x="1065" y="104" width="76" height="40" rx="7" fill="#22272e" stroke="#444c56" stroke-width="1"/>
+  <text x="1103" y="128" text-anchor="middle" class="font pill-text">预测模型</text>
+
+  <!-- Connector 1 <-> 2 -->
+  <line x1="300" y1="175" x2="300" y2="197" stroke="#8b949e" stroke-width="1.5" marker-start="url(#arrow-up)" marker-end="url(#arrow-down)"/>
+  <line x1="900" y1="175" x2="900" y2="197" stroke="#8b949e" stroke-width="1.5" marker-start="url(#arrow-up)" marker-end="url(#arrow-down)"/>
+  <text x="600" y="190" text-anchor="middle" class="font conn-text">统一上下文注入 · 同口径取数 · 知识引用溯源 · 受控操作审批</text>
+
+  <!-- ==================== LAYER 2: ARCHER CORE HARNESS ==================== -->
+  <rect x="28" y="202" width="1144" height="160" rx="12" fill="#111d35" stroke="#3b82f6" stroke-width="1.8"/>
+  <rect x="44" y="216" width="102" height="22" rx="6" fill="#2563eb"/>
+  <text x="95" y="231" text-anchor="middle" class="font badge-text" fill="#ffffff">Archer 核心底座</text>
+  <text x="158" y="232" class="font h-title">工业 AI Harness 平台底座</text>
+  <text x="1156" y="232" text-anchor="end" class="font band-sub">主权可控 · 支持本地桌面与 Docker 私有化部署</text>
+
+  <!-- Pillar 1: Data Access -->
+  <rect x="44" y="252" width="266" height="96" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <rect x="60" y="266" width="66" height="20" rx="5" fill="#1f3a6e"/>
+  <text x="93" y="280" text-anchor="middle" class="font badge-text" fill="#93c5fd">数据接入</text>
+  <text x="60" y="308" class="font card-title">零改造只读接入层</text>
+  <text x="60" y="330" class="font card-text">直连多类数据库与 API · 拦截写库</text>
+
+  <!-- Pillar 2: Semantic Modeling / Ontology -->
+  <rect x="326" y="252" width="266" height="96" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <rect x="342" y="266" width="110" height="20" rx="5" fill="#3b0764"/>
+  <text x="397" y="280" text-anchor="middle" class="font badge-text" fill="#d8b4fe">语义建模 / 工业本体</text>
+  <text x="342" y="308" class="font card-title">统一业务语义与关系</text>
+  <text x="342" y="330" class="font card-text">统一指标 · AI 辅助关联 · 免写 SQL</text>
+
+  <!-- Pillar 3: Wiki Knowledge Base -->
+  <rect x="608" y="252" width="266" height="96" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <rect x="624" y="266" width="78" height="20" rx="5" fill="#14532d"/>
+  <text x="663" y="280" text-anchor="middle" class="font badge-text" fill="#86efac">Wiki 知识库</text>
+  <text x="624" y="308" class="font card-title">可编译、可溯源知识图谱</text>
+  <text x="624" y="330" class="font card-text">文档编译 · 实体图谱 · @Wiki 引用</text>
+
+  <!-- Pillar 4: Governance & Automation -->
+  <rect x="890" y="252" width="266" height="96" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <rect x="906" y="266" width="90" height="20" rx="5" fill="#451a03"/>
+  <text x="951" y="280" text-anchor="middle" class="font badge-text" fill="#fcd34d">治理与自动化</text>
+  <text x="906" y="308" class="font card-title">权限隔离与任务编排</text>
+  <text x="906" y="330" class="font card-text">多工作区 · RBAC · 审批与审计</text>
+
+  <!-- Connector 2 <-> 3 -->
+  <line x1="220" y1="367" x2="220" y2="389" stroke="#8b949e" stroke-width="1.5" marker-start="url(#arrow-up)" marker-end="url(#arrow-down)"/>
+  <line x1="600" y1="367" x2="600" y2="389" stroke="#8b949e" stroke-width="1.5" marker-start="url(#arrow-up)" marker-end="url(#arrow-down)"/>
+  <line x1="980" y1="367" x2="980" y2="389" stroke="#8b949e" stroke-width="1.5" marker-start="url(#arrow-up)" marker-end="url(#arrow-down)"/>
+  <text x="410" y="382" text-anchor="middle" class="font conn-text">只读直连 · 零搬数零改造</text>
+  <text x="790" y="382" text-anchor="middle" class="font conn-text">模型中立 · 按工作区按需切换</text>
+
+  <!-- ==================== LAYER 3: INFRASTRUCTURE & ECOSYSTEM ==================== -->
+  <rect x="28" y="394" width="1144" height="110" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <rect x="44" y="408" width="90" height="22" rx="6" fill="#21262d" stroke="#373e47" stroke-width="1"/>
+  <text x="89" y="423" text-anchor="middle" class="font badge-text" fill="#c9d1d9">基础生态层</text>
+  <text x="146" y="424" class="font band-label">企业既有业务系统、文档资料与多模型生态</text>
+  <text x="1156" y="424" text-anchor="end" class="font band-sub">兼容现有 IT 基础设施，不绑定单一模型厂商</text>
+
+  <!-- Base 1 -->
+  <rect x="44" y="440" width="364" height="50" rx="9" fill="#1c2128" stroke="#373e47" stroke-width="1"/>
+  <text x="62" y="461" class="font card-title">企业业务系统与数据库</text>
+  <text x="62" y="479" class="font card-text">ERP / MES / WMS · SQL / NoSQL · REST API</text>
+
+  <!-- Base 2 -->
+  <rect x="424" y="440" width="352" height="50" rx="9" fill="#1c2128" stroke="#373e47" stroke-width="1"/>
+  <text x="442" y="461" class="font card-title">非结构化工业文档资产</text>
+  <text x="442" y="479" class="font card-text">设备手册 · SOP · 工艺规程 · PDF / Office / 网页</text>
+
+  <!-- Base 3 -->
+  <rect x="792" y="440" width="364" height="50" rx="9" fill="#1c2128" stroke="#373e47" stroke-width="1"/>
+  <text x="810" y="461" class="font card-title">多模型生态（模型中立）</text>
+  <text x="810" y="479" class="font card-text">对话 LLM · 决策 (JEV) · 预测模型 · 公有云 / 私有化</text>
+</svg>
