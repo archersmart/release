@@ -13,3 +13,5 @@ backups/
 *.pgdump
 *.tar.gz
 .DS_Store
+docker/.env.upgrade.lock
+docker/systemd/config.json

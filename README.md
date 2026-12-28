@@ -201,6 +201,8 @@ tar -xzf "archer-${VERSION}-${TARGET}.tar.gz"
 
 ### Docker Server Upgrades (7-Step Atomic Host Flow)
 
+For signed development builds, see [optional main updates](docker/systemd/README.md). Automatic switching is off by default.
+
 Server upgrades run on the Docker host with preflight checks, online image pull & `sha256` digest verification, graceful task draining, pre-upgrade DB/DEK/`.env` snapshots, health gating (`/health` & `/api/version`), and automatic rollback on failure (full guide: [Docker Upgrade Guide](https://docs.archersmart.ai/upgrade/docker/)):
 
 ```sh

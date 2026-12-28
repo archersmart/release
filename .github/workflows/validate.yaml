@@ -48,3 +48,9 @@ jobs:
           test -x scripts/container/upgrade.sh
           bash -n scripts/container/upgrade.sh
           shellcheck -x scripts/container/upgrade.sh || true
+
+      - name: Verify optional upgrader installation offline
+        run: |
+          set -euo pipefail
+          shellcheck docker/systemd/{install,test-install}.sh
+          docker/systemd/test-install.sh

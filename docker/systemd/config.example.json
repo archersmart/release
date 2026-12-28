@@ -1,0 +1,15 @@
+{
+  "directory": "/srv/release/docker",
+  "files": ["docker-compose.yml"],
+  "api": "http://127.0.0.1:17888",
+  "repository": "docker.io/archersmart/archer",
+  "publicKey": "/etc/archer-cd/main.pub",
+  "token": "/etc/archer-cd/token",
+  "slack": "/etc/archer-cd/slack-webhook",
+  "state": "/var/lib/archer-cd",
+  "dedicatedDatabase": false,
+  "initialCommit": "",
+  "firstSequence": 0,
+  "minimumFreeMiB": 1024,
+  "healthTimeout": 90
+}

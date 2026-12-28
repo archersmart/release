@@ -201,6 +201,8 @@ tar -xzf "archer-${VERSION}-${TARGET}.tar.gz"
 
 ### Docker 服务端升级（7 步原子升级）
 
+如需跟随主线，参阅[可选的主线自动升级](scripts/container/main-cd.md)。自动切换默认关闭。
+
 服务端采用宿主机执行的 7 步原子升级流程（预检 → 在线拉取与 `sha256` digest 校验 → 优雅排空运行中任务 → 数据库/DEK/`.env` 快照 → 原子更新 `.env` 并重建 → `/health` 与 `/api/version` 验活 → 失败自动回滚，详见 [Docker 升级文档](https://docs.archersmart.ai/upgrade/docker/)）：
 
 ```sh

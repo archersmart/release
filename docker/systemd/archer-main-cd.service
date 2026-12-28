@@ -1,0 +1,11 @@
+[Unit]
+Description=Check signed Archer main images
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+UMask=0077
+TimeoutStartSec=infinity
+ExecStart=/usr/local/bin/archer-upgrader check --config /etc/archer-cd/config.json
