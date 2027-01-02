@@ -114,31 +114,40 @@ The answer is **15** (120 − 80 − 25). Follow the [quickstart](https://docs.a
 
 Use a Linux host (`amd64` or `arm64`) with Docker Engine and Docker Compose v2. Plan for at least 4 CPU cores, 8 GB of RAM and 200 GB of free local or block storage. Rootless Docker and NFS volumes are unsupported. See the [Docker deployment guide](https://docs.archersmart.ai/latest/en/installation/docker/).
 
-#### 1. Clone the deployment manifests
+> **Existing deployment?** Read [Upgrades and backups](#upgrades-and-backups) first. The new template starts Caddy on ports 80 and 443 on all interfaces. Archer's port 17888 stays on the host loopback interface.
+
+#### 1. Prepare the deployment files
 
 ```sh
 git clone https://github.com/archersmart/release.git
 cd release/docker
-```
-
-#### 2. Configure the database password
-
-```sh
 test -f .env || cp .env.example .env
 openssl rand -hex 24
 ```
 
-For a new installation, paste the generated secret into `ARCHER_DB_PASSWORD=` in `.env`. Keep the existing value if the database has already been initialized.
+#### 2. Edit `.env`
 
-#### 3. Start Archer and PostgreSQL 16 and check readiness
+- Paste the generated password into `ARCHER_DB_PASSWORD`. Keep the original password for an existing database.
+- Set `ARCHER_TLS_HOST` to the hostname or IP users will visit, without a scheme, port or path. For a local trial, keep `localhost`. For local-only access, also set `ARCHER_TLS_HTTP_PORT=127.0.0.1:80` and `ARCHER_TLS_HTTPS_PORT=127.0.0.1:443`.
+- If another proxy owns ports 80 and 443, set `COMPOSE_FILE=docker-compose.yml` to disable Caddy. The table below covers other certificate and database options.
+- The default image is `archersmart/archer:latest`. To select the release candidate explicitly, set `ARCHER_VERSION=0.1.0-rc1`. A full `ARCHER_IMAGE` reference overrides the version. [Pin a digest](SECURITY.md) for production.
+
+#### 3. Start and check the services
 
 ```sh
+docker compose config -q
 docker compose up -d
 docker compose ps
 curl -fsS http://127.0.0.1:17888/api/readyz
 ```
 
-If the first probe fails during startup, wait for both services to be healthy and retry. A ready server returns `ok`.
+Retry the readiness check once PostgreSQL and Archer are both healthy. If it still fails, inspect `docker compose logs --tail 50 archer` and redact sensitive information before sharing logs.
+
+In the default `internal` mode, Caddy issues the server certificate. Once it is ready, export the root certificate from the host and distribute it to client devices over a trusted channel. Share only `root.crt`. Keep the CA private key on the server.
+
+```sh
+docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./archer-ca.crt
+```
 
 #### 4. Retrieve the initial `admin` password and sign in
 
@@ -156,35 +165,32 @@ docker compose exec archer docker-entrypoint.sh archer bootstrap-password
 docker compose exec archer docker-entrypoint.sh agentd bootstrap-password
 ```
 
-On the Docker host, open `http://127.0.0.1:17888`, sign in as `admin`, and change the password immediately.
+After trusting the internal root certificate on the client, open `https://<ARCHER_TLS_HOST>` (locally, `https://localhost`). Sign in as `admin` and change the password immediately. With Caddy disabled, use `http://127.0.0.1:17888` on the host and configure an [HTTPS reverse proxy](https://docs.archersmart.ai/latest/en/installation/https-and-proxy/) for team access.
 
-The default port listens on the host loopback interface. For access from other computers, configure an [HTTPS reverse proxy](https://docs.archersmart.ai/latest/en/installation/https-and-proxy/) and sign in using the server hostname.
+#### Deployment options
 
-> **Protect production volumes.** After Compose creates `archer_archer-data` and `archer_postgres-data`, uncomment `ARCHER_DATA_VOLUME_EXTERNAL=true` and `ARCHER_POSTGRES_VOLUME_EXTERNAL=true` in `.env` so Compose treats those volumes as external and preserves them during `docker compose down -v`. See [Backup & Recovery](https://docs.archersmart.ai/latest/en/installation/backup-and-recovery/) to back up `storage_dek` and `.env` offline alongside your database backups.
+| Scenario | Settings in `.env` |
+| --- | --- |
+| Internal HTTPS (default) | Use `ARCHER_TLS_MODE=internal`. Preserve the `caddy-data` volume to keep the same trusted root. |
+| Public domain | Set `ARCHER_TLS_MODE=acme` and `ARCHER_TLS_HOST`. Point the domain at the server and make ports 80 and 443 reachable from the internet. |
+| Existing certificate | Set `ARCHER_TLS_MODE=custom`. Provide the chain and key as `tls/server.crt` and `tls/server.key`, or set the directory using `ARCHER_TLS_DIR`. |
+| Alternate HTTPS port | For example, set `ARCHER_TLS_HTTPS_PORT=0.0.0.0:8443` and `ARCHER_TLS_REDIRECT_PORT=:8443`. Include `:8443` in the browser URL. |
+| External PostgreSQL 16+ | Set `ARCHERSMART_DATABASE_URL` for a direct connection or session-mode pooler. Use `COMPOSE_FILE=docker-compose.external-db.yml:docker-compose.tls.yml` for built-in HTTPS. Omit `:docker-compose.tls.yml` with an external proxy. |
+| Host project terminals | Start the host terminal runner and append `:docker-compose.terminal.yml` to the current `COMPOSE_FILE` value. |
+
+On Ubuntu 24.04 and later, if AppArmor blocks sandbox startup, have the host administrator install the [Archer AppArmor profile](docker/apparmor/archer-bwrap) using the instructions in that file. Set `ARCHER_APPARMOR_PROFILE=archer-bwrap` and recreate the Archer container.
 
 <details>
-<summary><strong>More Docker options · External PostgreSQL, HTTPS, host terminals, custom images and offline installation</strong></summary>
+<summary><strong>Custom images and offline installation</strong></summary>
 
-- **External PostgreSQL 16+.** Set `ARCHERSMART_DATABASE_URL` in `.env`. Use a direct connection or a session-mode pooler. Transaction pooling is unsupported.
-  ```sh
-  docker compose -f docker-compose.external-db.yml up -d
-  ```
-- **[HTTPS with Caddy](https://docs.archersmart.ai/latest/en/installation/https-and-proxy/).** Copy `Caddyfile.example` to `Caddyfile`, install the certificate and key at `tls/server.crt` and `tls/server.key`, and set `ARCHERSMART_TRUSTED_HTTP_HOSTS` in `.env`. Choose the command for your database.
-  ```sh
-  # With bundled PostgreSQL
-  docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
-
-  # With external PostgreSQL
-  docker compose -f docker-compose.external-db.yml -f docker-compose.tls.yml up -d
-  ```
-- **Host project terminals.** Start the host terminal runner and add `-f docker-compose.terminal.yml`.
 - **Custom images.** Use the [Dockerfile template](docker/custom/Dockerfile.example) and [custom image guide](docker/custom/README.md) to add a corporate root certificate or extra packages. Set `ARCHER_IMAGE` in `.env` to the resulting image.
-- **Offline deployment.** Transfer both images and the deployment files to the offline host.
+- **Offline deployment.** Transfer all images and deployment files to the offline host. Match the Archer image to the tag or digest in `.env`.
   ```sh
   # On a connected machine, choose linux/amd64 or linux/arm64.
   docker pull --platform linux/amd64 docker.io/archersmart/archer:latest
   docker pull --platform linux/amd64 postgres:16
-  docker save -o archer-images.tar docker.io/archersmart/archer:latest postgres:16
+  docker pull --platform linux/amd64 caddy:2-alpine
+  docker save -o archer-images.tar docker.io/archersmart/archer:latest postgres:16 caddy:2-alpine
 
   # Copy archer-images.tar and release/ to the offline host and configure docker/.env.
   docker load -i archer-images.tar
@@ -225,6 +231,12 @@ tar -xzf "$archive" && ./archer --version
 ## Upgrades and backups
 
 **Desktop app.** Check for updates in **Settings → About**. Archer verifies the signed manifest and the installer checksum. For an intranet mirror, see [desktop updates](https://docs.archersmart.ai/latest/en/upgrade/desktop/) and [signature verification](SECURITY.md).
+
+**Existing Compose installations.** Keep your original `.env`, project name and volume names. A default installation without `COMPOSE_FILE` retains its loopback port and does not start Caddy automatically. Check `docker compose config --services` before switching.
+
+- For existing certificates, set `ARCHER_TLS_MODE=custom` and the actual `ARCHER_TLS_HOST`. Replace `ARCHER_TLS_CERT_FILE` and `ARCHER_TLS_KEY_FILE` with `server.crt` and `server.key` under `ARCHER_TLS_DIR`. To keep a hand-edited Caddyfile, set `ARCHER_TLS_CADDYFILE=./Caddyfile` explicitly.
+- Once the default volumes exist, protect them with `ARCHER_DATA_VOLUME_EXTERNAL=true` and `ARCHER_POSTGRES_VOLUME_EXTERNAL=true`. If using Caddy, keep and back up `caddy-data` and `caddy-config` as well. Avoid `docker compose down -v`.
+- The upgrade script uses one Compose file at a time. For built-in HTTPS, set `ARCHERSMART_PUBLIC_URL` (e.g. `https://archer.example.com`) and `ARCHERSMART_TRUSTED_HTTP_HOSTS` (e.g. `archer.example.com`) explicitly in `.env` to retain proxy settings during recreation. After the upgrade, run `docker compose up -d` with the full original configuration and verify HTTPS sign-in.
 
 **Docker server.** [Back up the database, data volume and encryption key](https://docs.archersmart.ai/latest/en/installation/backup-and-recovery/) and keep a secure copy of `.env`. Follow the [upgrade guide](https://docs.archersmart.ai/latest/en/upgrade/docker/) from `release/docker` on the host. The following example assumes bundled PostgreSQL.
 

@@ -1,29 +1,49 @@
-# Optional HTTPS reverse proxy overlay using Caddy (internal CA or custom TLS
-# certificate). Composes with both docker-compose.yml and
-# docker-compose.external-db.yml:
-#   cp Caddyfile.example Caddyfile
-#   # Place tls/server.crt and tls/server.key (readable by Caddy)
+# Built-in HTTPS reverse proxy using Caddy.
+# Enabled by default in .env.example via COMPOSE_FILE=docker-compose.yml:docker-compose.tls.yml.
+# Composes with both docker-compose.yml and docker-compose.external-db.yml:
 #   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
+#
+# Modes (set ARCHER_TLS_MODE in .env):
+#   internal (default) - Caddy maintains a persistent local root CA in caddy-data
+#   acme               - Automatic Let's Encrypt / ZeroSSL cert for ARCHER_TLS_HOST
+#   custom             - Mount your own server.crt and server.key in ./tls/
 #
 # Keep ARCHER_PORT=127.0.0.1:17888 in .env to close unencrypted LAN access,
 # unless a trusted gateway (for example WireGuard) forwards directly to 17888.
 
 services:
+  archer:
+    environment:
+      ARCHERSMART_PUBLIC_URL: "${ARCHERSMART_PUBLIC_URL:-https://${ARCHER_TLS_HOST:-localhost}${ARCHER_TLS_REDIRECT_PORT:-}}"
+      ARCHERSMART_TRUSTED_HTTP_HOSTS: "${ARCHERSMART_TRUSTED_HTTP_HOSTS:-${ARCHER_TLS_HOST:-localhost}${ARCHER_TLS_REDIRECT_PORT:-}}"
+
   caddy:
     image: "${ARCHER_CADDY_IMAGE:-caddy:2-alpine}"
     depends_on:
       archer:
         condition: service_healthy
+    environment:
+      ARCHER_TLS_HOST: "${ARCHER_TLS_HOST:-localhost}"
+      ARCHER_TLS_REDIRECT_PORT: "${ARCHER_TLS_REDIRECT_PORT:-}"
     ports:
       - "${ARCHER_TLS_HTTPS_PORT:-0.0.0.0:443}:443"
       - "${ARCHER_TLS_HTTP_PORT:-0.0.0.0:80}:80"
     volumes:
-      - "${ARCHER_TLS_CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro"
-      - "${ARCHER_TLS_CERT_FILE:-./tls/server.crt}:/etc/caddy/tls/server.crt:ro"
-      - "${ARCHER_TLS_KEY_FILE:-./tls/server.key}:/etc/caddy/tls/server.key:ro"
+      - "${ARCHER_TLS_CADDYFILE:-./Caddyfile.${ARCHER_TLS_MODE:-internal}}:/etc/caddy/Caddyfile:ro"
+      - "${ARCHER_TLS_DIR:-./tls}:/etc/caddy/tls:ro"
+      - caddy-data:/data
+      - caddy-config:/config
     logging:
       driver: json-file
       options:
         max-size: "20m"
         max-file: "5"
     restart: unless-stopped
+
+volumes:
+  caddy-data:
+    name: "${ARCHER_CADDY_DATA_VOLUME:-${COMPOSE_PROJECT_NAME:-archer}_caddy-data}"
+    external: ${ARCHER_CADDY_DATA_VOLUME_EXTERNAL:-false}
+  caddy-config:
+    name: "${ARCHER_CADDY_CONFIG_VOLUME:-${COMPOSE_PROJECT_NAME:-archer}_caddy-config}"
+    external: ${ARCHER_CADDY_CONFIG_VOLUME_EXTERNAL:-false}

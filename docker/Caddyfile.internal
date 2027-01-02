@@ -1,0 +1,26 @@
+# Built-in internal HTTPS mode (ARCHER_TLS_MODE=internal, default).
+# Caddy maintains a persistent local root CA inside the caddy-data volume and
+# automatically issues and renews a certificate for ARCHER_TLS_HOST.
+#
+# Export the root CA to trust it on team devices:
+#   docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./archer-ca.crt
+{
+	admin off
+}
+
+http://{$ARCHER_TLS_HOST:localhost} {
+	redir https://{$ARCHER_TLS_HOST:localhost}{$ARCHER_TLS_REDIRECT_PORT:}{uri} permanent
+}
+
+https://{$ARCHER_TLS_HOST:localhost} {
+	tls internal
+
+	# Archer already emits X-Content-Type-Options: nosniff; only add HSTS here.
+	header Strict-Transport-Security "max-age=31536000"
+
+	# Preserve Host and Origin headers (required by Archer's trusted-host and
+	# same-origin checks) and disable response buffering for SSE streaming.
+	reverse_proxy archer:17888 {
+		flush_interval -1
+	}
+}

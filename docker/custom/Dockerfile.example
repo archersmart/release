@@ -8,7 +8,7 @@
 #   - OS: Debian bookworm-slim
 #   - Non-root runtime user: `archer` (HOME=/home/archer, WORKDIR=/home/archer/app)
 #   - Managed Python virtualenv: `/opt/archer/venv`
-#   - Entrypoint: `docker-entrypoint.sh`, CMD: `["agentd"]`
+#   - Keep the base entrypoint and command (`archer server` or legacy `agentd`).
 
 ARG ARCHER_VERSION=latest
 FROM docker.io/archersmart/archer:${ARCHER_VERSION}

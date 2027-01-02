@@ -13,3 +13,7 @@ backups/
 *.pgdump
 *.tar.gz
 .DS_Store
+
+# Local Caddy trust export and host upgrade lock
+docker/archer-ca.crt
+docker/.env.upgrade.lock

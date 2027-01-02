@@ -114,31 +114,40 @@
 
 在 Linux（`amd64` 或 `arm64`）服务器上安装 Docker Engine 和 Docker Compose v2。建议至少准备 4 核 CPU、8 GB 内存和 200 GB 可用磁盘空间。使用本地盘或云块存储，避免 NFS。当前不支持 Rootless Docker。详见 [Docker 部署指南](https://docs.archersmart.ai/latest/zh/installation/docker/)。
 
-#### 第 1 步：获取部署配置
+> **已有部署请先看[升级与备份](#升级与备份)**。新模板默认启动 Caddy，在所有网络接口上监听 80 和 443 端口。Archer 的 17888 端口仍只绑定宿主机回环地址。
+
+#### 第 1 步：准备部署文件
 
 ```sh
 git clone https://github.com/archersmart/release.git
 cd release/docker
-```
-
-#### 第 2 步：配置数据库密码
-
-```sh
 test -f .env || cp .env.example .env
 openssl rand -hex 24
 ```
 
-首次部署时，将生成的随机密码填入 `.env` 中的 `ARCHER_DB_PASSWORD=`。如果数据库已经初始化，请保留原来的密码。
+#### 第 2 步：编辑 `.env`
 
-#### 第 3 步：启动 Archer 与内置 PostgreSQL 16 并检查服务状态
+- 将随机密码填入 `ARCHER_DB_PASSWORD`。已有数据库请保留原密码。
+- 将 `ARCHER_TLS_HOST` 设为用户访问的域名或 IP，不加协议、端口或路径。本机试用可保留 `localhost`。如果仅允许本机访问，请同时设置 `ARCHER_TLS_HTTP_PORT=127.0.0.1:80` 和 `ARCHER_TLS_HTTPS_PORT=127.0.0.1:443`。
+- 如果 80 和 443 已由其他代理使用，设置 `COMPOSE_FILE=docker-compose.yml` 关闭内置 Caddy。其他证书模式和外部数据库配置见下方表格。
+- 默认镜像为 `archersmart/archer:latest`。如需指定候选版本，请设置 `ARCHER_VERSION=0.1.0-rc1`。`ARCHER_IMAGE` 会覆盖版本选择。正式部署建议[固定镜像摘要](SECURITY.md)。
+
+#### 第 3 步：启动并检查服务
 
 ```sh
+docker compose config -q
 docker compose up -d
 docker compose ps
 curl -fsS http://127.0.0.1:17888/api/readyz
 ```
 
-首次启动时如果探测失败，等两个服务都显示 `healthy` 后重试。返回 `ok` 表示已就绪。
+等待 PostgreSQL 和 Archer 都显示 `healthy` 后再检查就绪接口。若仍未就绪，可运行 `docker compose logs --tail 50 archer` 查看原因，分享日志前请去除敏感信息。
+
+默认的 `internal` 模式由 Caddy 签发证书。首次签发后，在宿主机导出根证书，并通过可信渠道分发给需要访问 Archer 的设备。只分发 `root.crt`，不要复制 CA 私钥。
+
+```sh
+docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./archer-ca.crt
+```
 
 #### 第 4 步：获取初始管理员密码并登录
 
@@ -156,35 +165,32 @@ docker compose exec archer docker-entrypoint.sh archer bootstrap-password
 docker compose exec archer docker-entrypoint.sh agentd bootstrap-password
 ```
 
-在 Docker 宿主机上访问 `http://127.0.0.1:17888`，使用 `admin` 和上述初始密码登录并及时修改密码。
+在客户端信任内部根证书后，打开 `https://<ARCHER_TLS_HOST>`（本机默认 `https://localhost`），用 `admin` 登录并立即修改密码。关闭 Caddy 后，宿主机可直接访问 `http://127.0.0.1:17888`。团队访问请配置 [HTTPS 反向代理](https://docs.archersmart.ai/latest/zh/installation/https-and-proxy/)。
 
-默认端口只监听宿主机本地回环地址。其他电脑访问时，请先配置 [HTTPS 反向代理](https://docs.archersmart.ai/latest/zh/installation/https-and-proxy/)，再使用服务器域名登录。
+#### 其他部署方式
 
-> **保护生产数据卷**。首次启动创建 `archer_archer-data` 与 `archer_postgres-data` 后，建议在 `.env` 中取消 `ARCHER_DATA_VOLUME_EXTERNAL=true` 和 `ARCHER_POSTGRES_VOLUME_EXTERNAL=true` 的注释，防止 `docker compose down -v` 删除这些卷。请参考[备份与恢复文档](https://docs.archersmart.ai/latest/zh/installation/backup-and-recovery/)将 `storage_dek` 与 `.env` 随数据库备份一起离线保存。
+| 场景 | 在 `.env` 中配置 |
+| --- | --- |
+| 内部 HTTPS（默认） | `ARCHER_TLS_MODE=internal`。保留 `caddy-data` 卷以维持根证书信任。 |
+| 公网域名 | 设置 `ARCHER_TLS_MODE=acme` 和 `ARCHER_TLS_HOST`。将域名解析到服务器并确保公网能访问 80 和 443。 |
+| 已有证书 | 设置 `ARCHER_TLS_MODE=custom`。将证书链和私钥放到 `tls/server.crt` 与 `tls/server.key`，或用 `ARCHER_TLS_DIR` 指定目录。 |
+| 非标准 HTTPS 端口 | 例如设置 `ARCHER_TLS_HTTPS_PORT=0.0.0.0:8443` 和 `ARCHER_TLS_REDIRECT_PORT=:8443`，访问时带上 `:8443`。 |
+| 外部 PostgreSQL 16+ | 设置 `ARCHERSMART_DATABASE_URL`，使用直连或会话模式连接池。启用内置 HTTPS 时用 `COMPOSE_FILE=docker-compose.external-db.yml:docker-compose.tls.yml`，使用外部代理时去掉 `:docker-compose.tls.yml`。 |
+| 宿主机项目终端 | 先启动宿主机终端执行器，再在当前 `COMPOSE_FILE` 值末尾加上 `:docker-compose.terminal.yml`。 |
+
+Ubuntu 24.04 及以上版本如果因 AppArmor 限制导致沙箱启动失败，请让管理员按照 [Archer 的 AppArmor 配置](docker/apparmor/archer-bwrap)在宿主机安装配置文件，然后设置 `ARCHER_APPARMOR_PROFILE=archer-bwrap` 并重建 Archer 容器。
 
 <details>
-<summary><strong>更多部署方式（外部 PostgreSQL、HTTPS、宿主机终端、自定义镜像与离线安装）</strong></summary>
+<summary><strong>自定义镜像与离线部署</strong></summary>
 
-- **外部 PostgreSQL 16 及以上版本**。在 `.env` 中设置 `ARCHERSMART_DATABASE_URL`，使用直连或会话模式连接池。暂不支持事务模式连接池。
-  ```sh
-  docker compose -f docker-compose.external-db.yml up -d
-  ```
-- **[用 Caddy 配置 HTTPS](https://docs.archersmart.ai/latest/zh/installation/https-and-proxy/)**。复制 `Caddyfile.example` 为 `Caddyfile`，放置证书 `tls/server.crt` 与 `tls/server.key`，在 `.env` 中设置 `ARCHERSMART_TRUSTED_HTTP_HOSTS`，再按数据库类型选择一条命令。
-  ```sh
-  # 搭配内置 PostgreSQL
-  docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
-
-  # 搭配外部 PostgreSQL
-  docker compose -f docker-compose.external-db.yml -f docker-compose.tls.yml up -d
-  ```
-- **宿主机项目终端**。启动宿主机终端执行器后叠加 `-f docker-compose.terminal.yml`。
 - **自定义镜像**。参考 [Dockerfile 模板](docker/custom/Dockerfile.example)和[构建指南](docker/custom/README.md)添加企业根证书或工具包，再将 `.env` 中的 `ARCHER_IMAGE` 设为新镜像地址。
-- **离线部署**。将两个镜像和部署文件一起传到离线服务器。
+- **离线部署**。将所需镜像和部署文件一起传到离线服务器。Archer 镜像应与 `.env` 中的标签或摘要一致。
   ```sh
   # 在有网机器拉取并导出，按服务器架构选择 linux/amd64 或 linux/arm64
   docker pull --platform linux/amd64 docker.io/archersmart/archer:latest
   docker pull --platform linux/amd64 postgres:16
-  docker save -o archer-images.tar docker.io/archersmart/archer:latest postgres:16
+  docker pull --platform linux/amd64 caddy:2-alpine
+  docker save -o archer-images.tar docker.io/archersmart/archer:latest postgres:16 caddy:2-alpine
 
   # 复制镜像包与 release/ 到离线主机，按上文配置 docker/.env 后启动
   docker load -i archer-images.tar
@@ -225,6 +231,12 @@ tar -xzf "$archive" && ./archer --version
 ## 升级与备份
 
 在桌面端打开**设置 → 关于**，检查可用更新。应用会验证更新清单的签名和安装包的 SHA-256。使用内网镜像时，请参阅[桌面端升级](https://docs.archersmart.ai/latest/zh/upgrade/desktop/)和[签名校验](SECURITY.md)。
+
+**已有 Compose 部署**请保留原 `.env`、项目名和卷名。缺少 `COMPOSE_FILE` 的默认部署仍使用原来的回环端口，不会自动启用 Caddy。切换前先运行 `docker compose config --services` 核对服务清单。
+
+- 此前使用自有证书时，设置 `ARCHER_TLS_MODE=custom` 和实际的 `ARCHER_TLS_HOST`。旧的 `ARCHER_TLS_CERT_FILE`、`ARCHER_TLS_KEY_FILE` 请改为 `ARCHER_TLS_DIR` 下的 `server.crt`、`server.key`。保留手写的 Caddyfile 时显式指定 `ARCHER_TLS_CADDYFILE=./Caddyfile`。
+- 首次启动并确认各卷已创建后，可设置 `ARCHER_DATA_VOLUME_EXTERNAL=true` 和 `ARCHER_POSTGRES_VOLUME_EXTERNAL=true` 保护默认数据卷。使用 Caddy 时也请保留并备份 `caddy-data` 和 `caddy-config`。不要运行 `docker compose down -v`。
+- 升级脚本一次只使用一个 Compose 文件。使用内置 HTTPS 时，在 `.env` 中显式设置 `ARCHERSMART_PUBLIC_URL`（如 `https://archer.example.com`）和 `ARCHERSMART_TRUSTED_HTTP_HOSTS`（如 `archer.example.com`），避免单独重建服务时丢失代理设置。升级后用原有的完整配置运行 `docker compose up -d`，并检查 HTTPS 登录。
 
 升级 Docker 服务端前，先[备份数据库、数据卷和加密密钥](https://docs.archersmart.ai/latest/zh/installation/backup-and-recovery/)，并妥善保管 `.env`。在宿主机的 `release/docker` 目录执行[升级流程](https://docs.archersmart.ai/latest/zh/upgrade/docker/)。以下示例适用于默认的内置 PostgreSQL 部署。
 
