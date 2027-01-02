@@ -2,7 +2,10 @@
 
 ## Documentation / 使用文档
 
-- 安装、部署、备份与升级指南请优先查阅：[Archer Documentation](https://docs.archersmart.ai/)
+- [User guide](https://docs.archersmart.ai/latest/en/) · [用户指南](https://docs.archersmart.ai/latest/zh/)
+- [Docker deployment](https://docs.archersmart.ai/latest/en/installation/docker/) · [Docker 部署](https://docs.archersmart.ai/latest/zh/installation/docker/)
+- [Backup and recovery](https://docs.archersmart.ai/latest/en/installation/backup-and-recovery/) · [备份与恢复](https://docs.archersmart.ai/latest/zh/installation/backup-and-recovery/)
+- [Server upgrades](https://docs.archersmart.ai/latest/en/upgrade/docker/) · [服务端升级](https://docs.archersmart.ai/latest/zh/upgrade/docker/)
 - 最新安装包、CLI 压缩包与版本更新说明：[GitHub Releases](https://github.com/archersmart/release/releases)
 
 ## Reporting Issues / 提交问题与建议
