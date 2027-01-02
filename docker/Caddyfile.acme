@@ -1,0 +1,18 @@
+# Automatic public ACME HTTPS mode (ARCHER_TLS_MODE=acme).
+# Set ARCHER_TLS_HOST in .env to your public domain name and ensure ports 80
+# and 443 are reachable from the internet. Caddy obtains and renews a trusted
+# certificate automatically (Let's Encrypt / ZeroSSL) and redirects HTTP to HTTPS.
+{
+	admin off
+}
+
+{$ARCHER_TLS_HOST} {
+	# Archer already emits X-Content-Type-Options: nosniff; only add HSTS here.
+	header Strict-Transport-Security "max-age=31536000"
+
+	# Preserve Host and Origin headers (required by Archer's trusted-host and
+	# same-origin checks) and disable response buffering for SSE streaming.
+	reverse_proxy archer:17888 {
+		flush_interval -1
+	}
+}
