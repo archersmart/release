@@ -18,8 +18,11 @@ services:
     security_opt:
       # Bubblewrap needs unprivileged user namespaces and nested /proc mounts
       # for confined agent bash and CAD engine execution.
+      # On Ubuntu 24.04+ hosts (kernel.apparmor_restrict_unprivileged_userns=1),
+      # apparmor=unconfined is still denied userns; install ./apparmor/archer-bwrap
+      # on the host and set ARCHER_APPARMOR_PROFILE=archer-bwrap in .env.
       - seccomp=unconfined
-      - apparmor=unconfined
+      - "apparmor=${ARCHER_APPARMOR_PROFILE:-unconfined}"
       - systempaths=unconfined
     volumes:
       # Runtime state volume: session JSONL logs (flock), checkpoints, Wiki

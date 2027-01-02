@@ -215,6 +215,9 @@ restore_env_atomic() {
 api_request() {
   local method="$1" path="$2" body="${3:-}"
   local args=(-fsS --noproxy '*' --max-time 10 -X "$method")
+  if [ "$path" = "/api/server/drain" ]; then
+    args+=(-H "X-Archer-Drain-Id: $DRAIN_OWNER")
+  fi
   if [ -n "$API_TOKEN" ]; then
     args+=(-H "Authorization: Bearer ${API_TOKEN}")
   fi
@@ -229,9 +232,14 @@ json_string_field() {
   printf '%s' "$json" | sed -nE "s/.*\"${key}\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*/\1/p" | head -n 1
 }
 
-json_int_field() {
-  local json="$1" key="$2"
-  printf '%s' "$json" | sed -nE "s/.*\"${key}\"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p" | head -n 1
+drain_count() {
+  # Only accept the flat ServerDrainResponse emitted by agentd. Unknown
+  # fields or malformed counts must never be interpreted as an idle server.
+  local response pattern
+  response=$(cat)
+  pattern='^[[:space:]]*[{][[:space:]]*"draining"[[:space:]]*:[[:space:]]*true[[:space:]]*,[[:space:]]*"activeRuns"[[:space:]]*:[[:space:]]*(0|[1-9][0-9]{0,8})[[:space:]]*(,[[:space:]]*"drainingSince"[[:space:]]*:[[:space:]]*"[0-9TZ:.-]+")?[[:space:]]*[}][[:space:]]*$'
+  [[ "$response" =~ $pattern ]] || return 1
+  printf '%s\n' "${BASH_REMATCH[1]}"
 }
 
 CONDITIONS_JSON=""
@@ -296,6 +304,12 @@ fi
 if [ ! -f "$COMPOSE_FILE" ]; then
   log_err "Compose file not found: $COMPOSE_FILE"
   exit 1
+fi
+
+# Serialize with the main deployment timer on Linux, including env replacement.
+if [ "$DRY_RUN" = false ] && command -v flock >/dev/null; then
+  exec 9>>"${ENV_FILE}.upgrade.lock"
+  flock -n 9 || { log_err "Another upgrade is in progress"; exit 1; }
 fi
 
 if [ -z "$TARGET_IMAGE" ]; then
@@ -433,22 +447,29 @@ patch_upgrade_status "Running" "" "$BACKUP_DIR"
 # Step 3: Graceful Drain & Clean Stop
 # ---------------------------------------------------------------------------
 log_info "Step 3/7 Draining active Agent runs (timeout=${DRAIN_TIMEOUT}s, force=${FORCE_DRAIN})"
+DRAIN_OWNER=$(od -An -N16 -tx1 /dev/urandom | tr -d '[:space:]')
+[[ "$DRAIN_OWNER" =~ ^[0-9a-f]{32}$ ]] || exit 1
 drain_deadline=$(( $(date +%s) + DRAIN_TIMEOUT ))
 active_runs=0
 drained_cleanly=false
 while true; do
-  if drain_resp=$(api_request POST "/api/server/drain" 2>/dev/null); then
-    active_runs=$(json_int_field "$drain_resp" "activeRuns")
-    active_runs="${active_runs:-0}"
+  if drain_resp=$(api_request POST "/api/server/drain" 2>/dev/null) &&
+      active_runs=$(printf '%s' "$drain_resp" | drain_count); then
     if [ "$active_runs" -eq 0 ]; then
       drained_cleanly=true
       break
     fi
     log_info "Waiting for ${active_runs} active Agent run(s) to finish..."
   else
-    log_info "Drain endpoint unavailable; proceeding if idle"
-    drained_cleanly=true
-    break
+    # Only an owner-aware server can safely release an ambiguous request.
+    if "$CURL_BIN" -fsS --noproxy '*' --max-time 10 -D - -o /dev/null \
+        -H "Authorization: Bearer ${API_TOKEN}" "${API_URL}/api/server/drain" 2>/dev/null | grep -i '^X-Archer-Drain-Ownership: 1' >/dev/null; then
+      api_request DELETE "/api/server/drain" >/dev/null 2>&1 || true
+    fi
+    add_condition "Drained" "False" "DrainUnknown" "Could not verify active Agent runs"
+    patch_upgrade_status "Failed" "" "$BACKUP_DIR"
+    log_err "Cannot confirm drain state; refusing to stop archer"
+    exit 1
   fi
   if [ "$(date +%s)" -ge "$drain_deadline" ]; then
     break
