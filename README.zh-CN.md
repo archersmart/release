@@ -1,18 +1,19 @@
 <p align="center">
-  <img src="./assets/archer-icon.png" alt="Archer" width="84" />
+  <a href="https://www.archersmart.ai/"><img src="./assets/archer-icon.png" alt="Archer 官网" width="96" height="96" /></a>
 </p>
 
 <h1 align="center">Archer</h1>
 
 <p align="center">
-  <strong>面向制造企业的工业 AI 平台——让工厂与设备运行更简单、更智能</strong>
+  <strong>面向制造企业的工业 AI 平台</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/archersmart/release/actions/workflows/validate.yaml"><img src="https://github.com/archersmart/release/actions/workflows/validate.yaml/badge.svg" alt="Validate Release Kit" /></a>
-  <a href="https://github.com/archersmart/release/releases"><img src="https://img.shields.io/github/v/release/archersmart/release?label=release" alt="Releases" /></a>
-  <a href="https://github.com/archersmart/release/releases"><img src="https://img.shields.io/github/downloads/archersmart/release/total" alt="Downloads" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License" /></a>
+  <a href="https://docs.archersmart.ai/latest/zh/"><img src="https://img.shields.io/badge/Docs-Archer-0969da?logo=readthedocs&amp;logoColor=white" alt="Archer 文档" /></a>
+  <a href="https://github.com/archersmart/release/actions/workflows/validate.yaml"><img src="https://github.com/archersmart/release/actions/workflows/validate.yaml/badge.svg" alt="发布包校验" /></a>
+  <a href="https://github.com/archersmart/release/releases"><img src="https://img.shields.io/github/v/release/archersmart/release?include_prereleases&amp;sort=date&amp;logo=github&amp;label=Release" alt="最新发布版本（含预发布版）" /></a>
+  <a href="https://github.com/archersmart/release/releases"><img src="https://img.shields.io/github/downloads/archersmart/release/total?logo=github&amp;label=Downloads" alt="发布文件总下载量" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache 2.0" /></a>
 </p>
 
 <p align="center">
@@ -20,93 +21,98 @@
 </p>
 
 <p align="center">
-  <a href="https://docs.archersmart.ai/">完整文档</a> ·
-  <a href="https://docs.archersmart.ai/quickstart/">快速开始</a> ·
-  <a href="https://docs.archersmart.ai/installation/desktop/">桌面版安装</a> ·
-  <a href="https://docs.archersmart.ai/installation/docker/">Docker 部署</a> ·
-  <a href="https://docs.archersmart.ai/upgrade/docker/">版本升级</a>
+  <a href="https://github.com/archersmart/release/releases">下载</a> ·
+  <a href="https://docs.archersmart.ai/latest/zh/quickstart/">快速开始</a> ·
+  <a href="https://docs.archersmart.ai/latest/zh/installation/desktop/">桌面版</a> ·
+  <a href="https://docs.archersmart.ai/latest/zh/installation/docker/">Docker Compose</a> ·
+  <a href="https://docs.archersmart.ai/latest/zh/upgrade/docker/">服务端升级</a> ·
+  <a href="https://docs.archersmart.ai/latest/zh/">用户指南</a> ·
+  <a href="https://developers.archersmart.ai/zh/">开发者文档</a>
 </p>
 
----
+制造团队可以在 Archer 中查询业务数据、核对工程文档，让 AI 智能体按[工作区权限](https://docs.archersmart.ai/latest/zh/user-guide/access/)执行任务。本仓库提供 [桌面安装包和命令行工具](https://github.com/archersmart/release/releases)、[Docker Compose 部署文件](docker/)和[升级脚本](scripts/container/upgrade.sh)。
 
-**Archer** 是面向制造企业的工业 AI 平台（工业 AI Harness 底座），将企业业务数据、非结构化工业知识、多模型服务与团队协同统一在同一套治理底座上。它以只读方式接入既有业务数据库与接口，通过语义建模（工业本体）统一可信事实与全厂指标口径，并将设备手册、操作规程与一线经验编译为可溯源的 Wiki 知识库，让研发、计划、供应链、运维与管理团队基于同一套可信事实协同工作。
+## 选择使用方式
+
+| 你想做什么 | 从这里开始 |
+| --- | --- |
+| 在自己的电脑上试用 | [安装桌面版](https://docs.archersmart.ai/latest/zh/installation/desktop/)，选择**在本机使用**。内置服务使用 SQLite，无需单独安装数据库。 |
+| 加入已有的团队 | 在浏览器打开团队服务地址，或在桌面端选择**连接其他服务器**，使用团队账号[登录服务器](https://docs.archersmart.ai/latest/zh/installation/web/)。 |
+| 为团队部署服务 | 在 Linux 服务器上使用 [Docker Compose](https://docs.archersmart.ai/latest/zh/installation/docker/)，可选择内置的 PostgreSQL 16，或连接已有的 PostgreSQL 16 及以上版本。 |
+| 在终端访问 Archer | 从[发布页](https://github.com/archersmart/release/releases)下载独立 CLI，查看[登录方式](https://developers.archersmart.ai/zh/reference/cli/authentication/)和[命令示例](https://developers.archersmart.ai/zh/reference/cli/operations/)。 |
+
+## 制造业应用场景
+
+[项目](https://docs.archersmart.ai/latest/zh/user-guide/projects-and-sessions/)把文件、会话和处理记录放在一起。管理员可以按工作区启用[行业工作台](https://docs.archersmart.ai/latest/zh/user-guide/workbenches/)，分配团队可用的数据源。
+
+| 工作台 | 典型任务 |
+| --- | --- |
+| [智能销售](https://docs.archersmart.ai/latest/zh/user-guide/workbenches/sales-orders/) | 把客户发来的 Excel 订单整理成草稿，对照历史订单核对数量和交期。 |
+| [设备管理](https://docs.archersmart.ai/latest/zh/user-guide/workbenches/equipment/) | 调出告警前后的测点数据，对照设备手册排查原因，维修后复查读数。 |
+| [智能研发](https://docs.archersmart.ai/latest/zh/user-guide/workbenches/research/)（实验性） | 从草图开始设计，查看三维模型，在工程图上标注修改意见。 |
+| APS 协同 | 对照未完工工单的交期，核对可用产能。 |
+| 智能供应链 | 比较库存和用料需求，找出影响生产的缺料项。 |
+
+## 平台架构
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/architecture-zh-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./assets/architecture-zh-light.svg" />
-  <img alt="Archer 工业 AI 平台三层架构图" src="./assets/architecture-zh-light.svg" />
+  <img alt="客户端、行业工作台和业务机器人通过业务本体、知识与记忆、智能体执行和 RSI 连接企业系统、文档与模型。" src="./assets/architecture-zh-light.svg" />
 </picture>
 
-## 核心能力
+明天的工单需要 100 件物料，库存只有 60 件。排产机器人可以标出 40 件的缺口，采购机器人再核对在途物料。两者使用同一套业务规则，各自只能访问获授权的数据和工具。
 
-- **[零改造只读数据接入](https://docs.archersmart.ai/user-guide/data-sources/)**：直连主流 SQL / NoSQL 数据库及 REST / Swagger API，无需搬数或改造既有 ERP / MES / WMS / EAM 系统。底层强制拦截非 `SELECT` 写库请求，按工作区隔离凭据并持续监测连接健康。
-- **[语义建模（工业本体）](https://docs.archersmart.ai/user-guide/semantic-modeling/)**：将物理表和业务接口映射为全厂统一的列（维度）、度量与跨表关系，避免不同岗位对同一指标各算各的账。AI 可辅助补齐语义与关联建议，经人工审核后生效并支持免写 SQL 预览核对。
-- **[可溯源 Wiki 知识库](https://docs.archersmart.ai/user-guide/wiki/)**：导入 PDF、Office 文档、设备手册、SOP 与公开网页，自动解析并编译为摘要、实体、概念页和知识图谱。在会话中通过 `@Wiki` 检索并附带原文引用，支持将验证有效的回答一键收录回流知识库。
-- **[统一项目工作台与受控执行](https://docs.archersmart.ai/user-guide/projects-and-sessions/)**：以「工作区 → 项目 → 会话」分层组织，自动沉淀项目记忆并支持 Skills 技能与附件分析。每次对话均可按风险等级切换权限模式（只读 / 工作区写入 / 完全访问），关键写入需人工审批并完整留存执行轨迹。
-- **[全渠道消息集成](https://docs.archersmart.ai/user-guide/channels/)与[自动化推送](https://docs.archersmart.ai/user-guide/automation/)**：支持接入飞书、企业微信、钉钉、Slack、微信、QQ、Telegram、Discord、WhatsApp 等主流消息平台；可用自然语言编写定时自动化任务，按班次或周度自动整理交接班、产线异常并推送到群机器人。
-- **[主权可控与多工作区治理](https://docs.archersmart.ai/user-guide/access/)**：支持个人桌面端本地使用与 Docker 纯内网私有部署，数据与知识资产留存企业内部。内置多工作区租户隔离、角色权限（RBAC）、审计日志与模型中立接入。
+- **业务本体**将[数据库](https://docs.archersmart.ai/latest/zh/user-guide/data-sources/)和 [API](https://docs.archersmart.ai/latest/zh/user-guide/api/) 中的订单、工单与物料关联起来，通过[语义模型](https://docs.archersmart.ai/latest/zh/user-guide/semantic-modeling/)统一指标口径。
+- **知识与记忆**保留项目经验。用 `@Wiki` 提问，点击引用即可核对[知识库](https://docs.archersmart.ai/latest/zh/user-guide/wiki/)中的手册原文。
+- **智能体执行**按工作区权限调用[模型](https://docs.archersmart.ai/latest/zh/user-guide/models/)、[技能](https://docs.archersmart.ai/latest/zh/user-guide/skills/)和工具。数据查询只读。向 ERP 提交订单需要单独配置写入操作，审核通过后可查阅[外部写入记录](https://developers.archersmart.ai/zh/reference/data/operation-records/)。
+- **[RSI 递归自进化](https://docs.archersmart.ai/latest/zh/user-guide/rsi-self-improvement/)** 帮助团队复盘任务结果，审核并改进规则与技能，例如调整反复延迟到货的物料预警条件。
+
+还可以用[时序预测与回测](https://developers.archersmart.ai/zh/reference/models/time-series-forecasting/)评估需求预测效果，或用[定时任务](https://docs.archersmart.ai/latest/zh/user-guide/automation/)将交接班报告发送到飞书、企业微信、Slack 等[消息渠道](https://docs.archersmart.ai/latest/zh/user-guide/channels/)。各模块的分工见[架构指南](https://developers.archersmart.ai/zh/reference/architecture/)。
+
+<details>
+<summary><strong>支持的数据源、模型服务和消息渠道</strong></summary>
+
+| 类型 | 可接入的服务 |
+| --- | --- |
+| 数据源 | MySQL、PostgreSQL、SQL Server、SQLite、ClickHouse、MongoDB、Redis，以及 REST API 和 Swagger 接口定义 |
+| 模型服务 | DeepSeek、OpenAI、Gemini、Qwen 等，也支持私有部署的 OpenAI 兼容服务 |
+| 消息渠道 | 飞书、企业微信、钉钉、微信、QQ、Slack、Telegram、Discord、WhatsApp。各平台支持的会话类型不同。 |
+
+</details>
 
 <details>
 <summary><strong>产品界面预览（语义关系图谱 · 项目工作台）</strong></summary>
 
-<p><strong>语义模型关系图谱（工业本体）</strong> — 直观区分「已生效」跨表关联与 AI 发现的「待确认建议」，经审核后分配给各业务工作台：</p>
+<p><strong>语义模型关系图谱（工业本体）</strong> — 审核 AI 建议的跨表关联，核对已生效的关系。</p>
 <img src="./assets/semantic-relation-graph.png" alt="语义模型关系图谱视图" />
 
-<p><strong>统一项目工作台与受控执行</strong> — 结构化整理交接班记录，完整呈现权限模式、耗时、工具调用与 Token 用量：</p>
+<p><strong>统一项目工作台与受控执行</strong> — 查看交接班记录、权限模式和工具调用。</p>
 <img src="./assets/workbench-chat.png" alt="Archer 项目工作台与会话回复界面" />
 
 </details>
 
-## 行业工作台
-
-在通用项目工作台之外，Archer 内置面向制造核心业务环节的行业工作台。各工作台共享底层的数据接入、语义模型与 Wiki 知识库，按工作区与权限按需分配，避免重复建设信息孤岛：
-
-| 行业工作台 | 核心场景 |
-| --- | --- |
-| **智能研发** | 面向图纸资料理解、工艺规范检索与研发协同，结合 Wiki 知识库沉淀设计经验。 |
-| **APS 协同** | 结合业务数据源与语义模型，辅助生产排程问询、产能核验与工单交期协同。 |
-| **智能供应链** | 围绕库存状态、物料齐套与采购异常开展跨部门数据核对与协同分析。 |
-| **智能销售** | 面向经营分析、订单跟进与客户资料协同，确保产销双方使用同一套指标口径。 |
-| **设备管理** | 关联设备台账、运行记录与运维手册，支持故障排查溯源与班次巡检协同。 |
-| **预测模型** | 接入专用预测模型能力，在统一业务数据口径下开展趋势与需求预测分析。 |
-
-## 支持的生态与集成
-
-| 维度 | 兼容范围 |
-| --- | --- |
-| **业务数据源（只读直连）** | MySQL、PostgreSQL、SQL Server、SQLite、ClickHouse、MongoDB、Redis、REST / Swagger API |
-| **消息渠道集成** | 飞书、Slack、企业微信、钉钉、QQ、微信、Telegram、Discord、WhatsApp |
-| **模型生态（模型中立）** | 对话模型（LLM）、决策模型（JEV）、预测模型，兼容 OpenAI / DeepSeek / Anthropic 协议的公有云或私有化模型服务 |
-| **部署形态** | 桌面版（macOS / Windows / Linux）、Docker Compose 私有部署（`linux/amd64` 与 `linux/arm64`） |
-
----
-
 ## 快速开始
 
-根据使用场景选择安装方式（详见[安装与环境要求](https://docs.archersmart.ai/installation/requirements/)及[快速开始指南](https://docs.archersmart.ai/quickstart/)）：
+### 桌面版
 
-| 对比项 | 桌面版（个人本机 / 连接团队服务端） | Docker 服务端（团队网页版） |
+在 [GitHub Releases](https://github.com/archersmart/release/releases) 选择版本，展开 **Assets**，按操作系统和处理器架构下载。每个版本提供的安装包可能不同，详见[环境要求](https://docs.archersmart.ai/latest/zh/installation/requirements/)和[桌面版安装指南](https://docs.archersmart.ai/latest/zh/installation/desktop/)。
+
+| 系统 | 安装包 | 安装方法 |
 | --- | --- | --- |
-| **适合谁** | 个人本机使用，或作为客户端连接团队已部署的服务端 | 团队多人共用、24 小时在线、集中管理账号与权限 |
-| **数据库** | 内置零配置，打开即用 | 自带 PostgreSQL 16，也支持接入公司已有 PostgreSQL 16+ |
-| **环境要求** | macOS（`arm64` / `x64`）、Windows（`x64`）或 Linux（`AppImage`） | Linux（`x86_64` / `arm64`）、Docker + Compose v2、**≥ 4 核 CPU / 8 GB 内存 / 200 GB 本地或云盘空间** |
+| macOS | `.dmg`（Apple 芯片选 `arm64`，Intel 选 `x64`） | 打开磁盘映像，将 Archer 拖到「应用程序」。 |
+| Windows | `.exe` | 运行安装向导。 |
+| Linux | `.AppImage` | 为下载的文件添加执行权限后启动。 |
 
-### 方式一：桌面版（本机使用或连接服务端）
+进入工作区后，在**设置 → 模型**中选择可用的对话模型，新建项目和会话。可以先用下面的问题测试模型，无需连接企业系统。
 
-前往 [Releases](https://github.com/archersmart/release/releases) 下载最新版本安装包（完整步骤见[桌面版安装指南](https://docs.archersmart.ai/installation/desktop/)）：
+> 客户订了 120 个支架，周一发了 80 个，周三又发了 25 个。还差多少个没发？
 
-| 操作系统 | 安装包格式 | 发布状态 | 安装说明 |
-| --- | --- | --- | --- |
-| macOS（Apple Silicon） | `.dmg`（`arm64`） | **默认自动发布** | 双击打开 `.dmg`，将 **Archer** 拖入「应用程序」即可启动。 |
-| macOS（Intel） | `.dmg`（`x64`） | 按需构建 | 双击打开 `.dmg`，将 **Archer** 拖入「应用程序」即可启动。 |
-| Windows | `.exe`（`x64`） | 按需构建 | 运行安装向导完成安装。 |
-| Linux | `.AppImage`（`x64`） | 按需构建 | 赋予执行权限 `chmod +x Archer-*.AppImage` 后启动。 |
+还需发货 **15 个**（120 − 80 − 25）。下一步可按[快速入门](https://docs.archersmart.ai/latest/zh/quickstart/)接入团队数据。
 
-安装后可选择**本机直接使用**，或在欢迎页点击「连接其他服务器」接入团队部署的 Archer 服务端。
+### Docker Compose 团队服务端
 
-### 方式二：Docker 服务端部署（团队网页版）
-
-> 请确认 Linux 服务器已安装标准版 Docker Engine 与 **Docker Compose v2**（`docker compose version`，暂不支持 Rootless 模式），并确保数据卷位于服务器本地硬盘或云盘（勿挂载在 NFS 等网络共享盘上）。完整部署说明见 [Docker 部署文档](https://docs.archersmart.ai/installation/docker/)。
+在 Linux（`amd64` 或 `arm64`）服务器上安装 Docker Engine 和 Docker Compose v2。建议至少准备 4 核 CPU、8 GB 内存和 200 GB 可用磁盘空间。使用本地盘或云块存储，避免 NFS。当前不支持 Rootless Docker。详见 [Docker 部署指南](https://docs.archersmart.ai/latest/zh/installation/docker/)。
 
 #### 第 1 步：获取部署配置
 
@@ -118,39 +124,52 @@ cd release/docker
 #### 第 2 步：配置数据库密码
 
 ```sh
-cp .env.example .env
+test -f .env || cp .env.example .env
 openssl rand -hex 24
 ```
 
-将生成的随机密码填入 `.env` 中的 `ARCHER_DB_PASSWORD=`。
+首次部署时，将生成的随机密码填入 `.env` 中的 `ARCHER_DB_PASSWORD=`。如果数据库已经初始化，请保留原来的密码。
 
-#### 第 3 步：启动 Archer 与内置 PostgreSQL 16 并验证就绪
+#### 第 3 步：启动 Archer 与内置 PostgreSQL 16 并检查服务状态
 
 ```sh
 docker compose up -d
+docker compose ps
 curl -fsS http://127.0.0.1:17888/api/readyz
 ```
 
-等待约 20 秒，返回 `ok` 即表示启动成功。
+首次启动时如果探测失败，等两个服务都显示 `healthy` 后重试。返回 `ok` 表示已就绪。
 
 #### 第 4 步：获取初始管理员密码并登录
+
+用 `docker compose ps --no-trunc` 查看 Archer 的启动命令，选择对应的方式获取密码。
+
+**启动命令为 `archer server` 的镜像**
+
+```sh
+docker compose exec archer docker-entrypoint.sh archer bootstrap-password
+```
+
+**启动命令为 `agentd` 的镜像**
 
 ```sh
 docker compose exec archer docker-entrypoint.sh agentd bootstrap-password
 ```
 
-在浏览器访问 `http://127.0.0.1:17888`，使用 `admin` 和上述初始密码登录并及时修改密码。
+在 Docker 宿主机上访问 `http://127.0.0.1:17888`，使用 `admin` 和上述初始密码登录并及时修改密码。
 
-> **生产数据卷防误删提示**：首次启动创建 `archer_archer-data` 与 `archer_postgres-data` 后，建议取消 `.env` 中 `ARCHER_DATA_VOLUME_EXTERNAL=true` 和 `ARCHER_POSTGRES_VOLUME_EXTERNAL=true` 的注释，防止误执行 `docker compose down -v` 清空数据；同时请参考[备份与恢复文档](https://docs.archersmart.ai/installation/backup-and-recovery/)将 `storage_dek` 与 `.env` 随数据库备份一起离线保存。
+默认端口只监听宿主机本地回环地址。其他电脑访问时，请先配置 [HTTPS 反向代理](https://docs.archersmart.ai/latest/zh/installation/https-and-proxy/)，再使用服务器域名登录。
+
+> **保护生产数据卷**。首次启动创建 `archer_archer-data` 与 `archer_postgres-data` 后，建议在 `.env` 中取消 `ARCHER_DATA_VOLUME_EXTERNAL=true` 和 `ARCHER_POSTGRES_VOLUME_EXTERNAL=true` 的注释，防止 `docker compose down -v` 删除这些卷。请参考[备份与恢复文档](https://docs.archersmart.ai/latest/zh/installation/backup-and-recovery/)将 `storage_dek` 与 `.env` 随数据库备份一起离线保存。
 
 <details>
-<summary><strong>进阶部署方案（外部 PostgreSQL · 内置 Caddy HTTPS · 离线导入镜像 · 企业二次定制镜像）</strong></summary>
+<summary><strong>更多部署方式（外部 PostgreSQL、HTTPS、宿主机终端、自定义镜像与离线安装）</strong></summary>
 
-- **接入已有外部 PostgreSQL 16+**：在 `.env` 中配置 `ARCHERSMART_DATABASE_URL`（直连或会话模式连接池，勿使用事务模式），然后启动：
+- **外部 PostgreSQL 16 及以上版本**。在 `.env` 中设置 `ARCHERSMART_DATABASE_URL`，使用直连或会话模式连接池。暂不支持事务模式连接池。
   ```sh
   docker compose -f docker-compose.external-db.yml up -d
   ```
-- **启用内置 Caddy HTTPS 反向代理**（详见 [HTTPS 与反向代理文档](https://docs.archersmart.ai/installation/https-and-proxy/)）：复制 `Caddyfile.example` 为 `Caddyfile`，放置证书 `tls/server.crt` 与 `tls/server.key`，在 `.env` 中设置 `ARCHERSMART_TRUSTED_HTTP_HOSTS`，再执行：
+- **[用 Caddy 配置 HTTPS](https://docs.archersmart.ai/latest/zh/installation/https-and-proxy/)**。复制 `Caddyfile.example` 为 `Caddyfile`，放置证书 `tls/server.crt` 与 `tls/server.key`，在 `.env` 中设置 `ARCHERSMART_TRUSTED_HTTP_HOSTS`，再按数据库类型选择一条命令。
   ```sh
   # 搭配内置 PostgreSQL
   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
@@ -158,90 +177,82 @@ docker compose exec archer docker-entrypoint.sh agentd bootstrap-password
   # 搭配外部 PostgreSQL
   docker compose -f docker-compose.external-db.yml -f docker-compose.tls.yml up -d
   ```
-- **启用宿主机项目终端（可选）**：启动宿主机终端执行器后叠加 `-f docker-compose.terminal.yml`。
-- **企业二次定制镜像（注入内网 Root CA / 扩展工具包）**：参考 [docker/custom/Dockerfile.example](docker/custom/Dockerfile.example) 与 [docker/custom/README.md](docker/custom/README.md) 基于官方镜像构建自定义标签，并在 `.env` 中配置 `ARCHER_IMAGE`。
-- **无外网服务器离线导入镜像**：
+- **宿主机项目终端**。启动宿主机终端执行器后叠加 `-f docker-compose.terminal.yml`。
+- **自定义镜像**。参考 [Dockerfile 模板](docker/custom/Dockerfile.example)和[构建指南](docker/custom/README.md)添加企业根证书或工具包，再将 `.env` 中的 `ARCHER_IMAGE` 设为新镜像地址。
+- **离线部署**。将两个镜像和部署文件一起传到离线服务器。
   ```sh
-  # 在有网机器拉取并导出（按服务器架构选择 linux/amd64 或 linux/arm64）：
+  # 在有网机器拉取并导出，按服务器架构选择 linux/amd64 或 linux/arm64
   docker pull --platform linux/amd64 docker.io/archersmart/archer:latest
   docker pull --platform linux/amd64 postgres:16
   docker save -o archer-images.tar docker.io/archersmart/archer:latest postgres:16
 
-  # 将 archer-images.tar 与 release/ 目录拷贝至离线服务器后导入并启动：
+  # 复制镜像包与 release/ 到离线主机，按上文配置 docker/.env 后启动
   docker load -i archer-images.tar
-  cd release/docker && docker compose up -d
+  cd release/docker && docker compose up -d --pull never
   ```
 
 </details>
 
-### 方式三：独立 `archer` CLI
+### 独立命令行工具
 
-每次发布均附带独立 `archer` CLI 压缩包（默认提供 `darwin-arm64`、`linux-amd64`、`linux-arm64`，按需开启 Intel macOS 时包含 `darwin-x64`）与 `checksums.txt`：
+在[发布页](https://github.com/archersmart/release/releases)选择同一版本的 CLI 压缩包和 `checksums.txt`。下面以 Linux x86-64 为例。请根据发布附件调整 `TAG` 和 `TARGET`（如 `linux-arm64`、`darwin-arm64`、`darwin-x64`）。建议在空目录中执行。
 
 ```sh
-# 将 TAG / VERSION / TARGET 替换为实际发布值（如 darwin-arm64、linux-amd64、linux-arm64）
-curl -fsSLO "https://github.com/archersmart/release/releases/download/${TAG}/archer-${VERSION}-${TARGET}.tar.gz"
-curl -fsSLO "https://github.com/archersmart/release/releases/download/${TAG}/checksums.txt"
+TAG=v0.1.0-rc1
+VERSION=${TAG#v}
+TARGET=linux-amd64
+archive="archer-${VERSION}-${TARGET}.tar.gz"
+base="https://github.com/archersmart/release/releases/download/${TAG}"
+curl -fsSLO "$base/$archive" && curl -fsSLO "$base/checksums.txt"
+```
 
-# 校验 SHA-256（macOS 用 shasum -a 256，Linux 用 sha256sum）
+按系统选择一条[校验命令](SECURITY.md)，确认对应文件显示 `OK` 后再解压。
+
+```sh
+# Linux
+sha256sum -c checksums.txt --ignore-missing
+```
+
+```sh
+# macOS
 shasum -a 256 -c checksums.txt --ignore-missing
-
-tar -xzf "archer-${VERSION}-${TARGET}.tar.gz"
-./archer --version
 ```
-
----
-
-## 版本升级
-
-### 桌面版更新
-
-- **应用内检查更新**（详见[桌面版升级文档](https://docs.archersmart.ai/upgrade/desktop/)）：在侧栏点击「检查更新」或前往「设置 → 关于」。客户端自动从 `https://updates.archersmart.ai` 获取签名版本清单，离线完成 Ed25519 签名与安装包 SHA-256 校验，再原地更新或交由系统安装器覆盖安装。
-- **企业内网更新镜像**：内网环境可直接用静态 HTTPS 服务器托管发布清单、`.sig`、YAML 与安装包，并在更新策略中指定内网源。内置 Ed25519 公钥与离线验签命令见 [SECURITY.md](SECURITY.md)。
-
-### Docker 服务端升级（7 步原子升级）
-
-服务端采用宿主机执行的 7 步原子升级流程（预检 → 在线拉取与 `sha256` digest 校验 → 优雅排空运行中任务 → 数据库/DEK/`.env` 快照 → 原子更新 `.env` 并重建 → `/health` 与 `/api/version` 验活 → 失败自动回滚，详见 [Docker 升级文档](https://docs.archersmart.ai/upgrade/docker/)）：
 
 ```sh
-cd release/docker
-
-# 1. 只读预检（不停止容器、不修改文件）
-archer server upgrade --target-version 0.3.0 --dry-run
-
-# 2. 使用 Releases 公布的目标镜像与 sha256 digest 执行正式升级
-archer server upgrade \
-  --target-version 0.3.0 \
-  --image docker.io/archersmart/archer:0.3.0 \
-  --digest sha256:YOUR_IMAGE_DIGEST \
-  --compose-file ./docker-compose.yml \
-  --env-file ./.env
+tar -xzf "$archive" && ./archer --version
 ```
 
-如宿主机未安装 `archer` CLI，可直接运行本仓库自带的升级脚本：
+## 升级与备份
 
-```sh
-cd release/docker
-bash ../scripts/container/upgrade.sh \
-  --target-version 0.3.0 \
-  --image docker.io/archersmart/archer:0.3.0 \
-  --digest sha256:YOUR_IMAGE_DIGEST \
-  --compose-file ./docker-compose.yml \
-  --env-file ./.env
-```
+在桌面端打开**设置 → 关于**，检查可用更新。应用会验证更新清单的签名和安装包的 SHA-256。使用内网镜像时，请参阅[桌面端升级](https://docs.archersmart.ai/latest/zh/upgrade/desktop/)和[签名校验](SECURITY.md)。
 
-> 若未在 `.env` 中显式设置 `ARCHERSMART_STORAGE_DEK` 且使用默认数据卷 `archer_archer-data`，执行升级前请先设置 `export ARCHER_DATA_VOLUME=archer_archer-data`（或通过 `--data-dir` 指定宿主机目录）。
+升级 Docker 服务端前，先[备份数据库、数据卷和加密密钥](https://docs.archersmart.ai/latest/zh/installation/backup-and-recovery/)，并妥善保管 `.env`。在宿主机的 `release/docker` 目录执行[升级流程](https://docs.archersmart.ai/latest/zh/upgrade/docker/)。以下示例适用于默认的内置 PostgreSQL 部署。
 
----
+1. 将 `TARGET_VERSION` 设为目标版本号（不带 `v`），确认数据卷名称后运行预检。自定义卷请替换默认值，绑定挂载请改用 `--data-dir`。
+
+   ```sh
+   export ARCHER_DATA_VOLUME=archer_archer-data
+   archer server upgrade --target-version "${TARGET_VERSION:?Set TARGET_VERSION}" --dry-run
+   ```
+
+2. 预检通过后，将 `IMAGE` 和 `DIGEST` 设为目标镜像和对应的 `sha256:…` 摘要。通过 `ARCHER_TOKEN` 提供平台管理员令牌，执行升级。
+
+   ```sh
+   archer server upgrade --target-version "${TARGET_VERSION:?Set TARGET_VERSION}" \
+     --image "${IMAGE:?Set IMAGE}" --digest "${DIGEST:?Set DIGEST}" \
+     --compose-file ./docker-compose.yml --env-file ./.env
+   ```
+
+宿主机未安装 CLI 时，可把上述命令中的 `archer server upgrade` 替换为 `bash ../scripts/container/upgrade.sh`，其余参数保持不变。脚本会等待运行中的任务结束，创建升级前快照，并在重启后检查服务健康和版本。验收失败时会尝试回滚。
 
 ## 文档、支持与安全
 
-- **完整用户文档**：[https://docs.archersmart.ai](https://docs.archersmart.ai/)
-- **版本更新日志**：[发布说明](https://docs.archersmart.ai/release-notes/) · [GitHub Releases](https://github.com/archersmart/release/releases)
-- **故障排查与常见问题**：[故障排查](https://docs.archersmart.ai/troubleshooting/) · [FAQ](https://docs.archersmart.ai/faq/)
-- **问题反馈与功能建议**：[GitHub Issues](https://github.com/archersmart/release/issues) · [SUPPORT.md](SUPPORT.md)
-- **安全漏洞上报与完整性校验**：[SECURITY.md](SECURITY.md)
+- [用户指南](https://docs.archersmart.ai/latest/zh/) · [开发者文档](https://developers.archersmart.ai/zh/)
+- [发布说明](https://docs.archersmart.ai/latest/zh/release-notes/) · [GitHub Releases](https://github.com/archersmart/release/releases)
+- [故障排查](https://docs.archersmart.ai/latest/zh/troubleshooting/) · [FAQ](https://docs.archersmart.ai/latest/zh/faq/)
+- [GitHub Issues](https://github.com/archersmart/release/issues) · [支持与反馈](SUPPORT.md)
+- [安全漏洞上报与完整性校验](SECURITY.md)
 
 ## 许可说明
 
-本仓库中的部署清单、配置模板与辅助脚本采用 [Apache License 2.0](LICENSE) 开源许可；通过 GitHub Releases 与 Docker Hub 分发的 Archer 桌面安装包、CLI 二进制与容器镜像适用 Archer 产品许可协议。
+本仓库中的部署清单、配置模板与辅助脚本采用 [Apache License 2.0](LICENSE) 开源许可。通过 GitHub Releases 与 Docker Hub 分发的 Archer 桌面安装包、CLI 二进制与容器镜像适用 Archer 产品许可协议。

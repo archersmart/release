@@ -3,6 +3,9 @@ contact_links:
   - name: Security Vulnerability Report / 安全漏洞私密上报
     url: https://github.com/archersmart/release/security/advisories/new
     about: Report security vulnerabilities privately via GitHub Security Advisories (do not open public issues).
-  - name: Archer Documentation / 官方使用文档
-    url: https://docs.archersmart.ai/
+  - name: Archer documentation (English)
+    url: https://docs.archersmart.ai/latest/en/
     about: Installation, Docker Compose deployment, backup, and upgrade guides.
+  - name: Archer 使用文档（简体中文）
+    url: https://docs.archersmart.ai/latest/zh/
+    about: 查看桌面安装、Docker Compose 部署、备份恢复与升级指南。
